@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-21 — event content read as JSON; signature vectors
+
+**Minor release. No canonical-message, id or signature change.**
+
 ### Changed — 2026-11-11
 
 - **§7 event content.** An event's content is the envelope as JSON, and a publisher SHOULD write its canonical JSON (§5). A reader parses the content and recomputes the id from the fields, and does not hash the bytes of the content, so content that differs from the canonical JSON in key order, whitespace or the final LF is still the same envelope. Nothing already published becomes non-conformant.

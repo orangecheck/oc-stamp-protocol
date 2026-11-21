@@ -1,7 +1,7 @@
-# OC Stamp Protocol v1.0 — Specification
+# OC Stamp Protocol v1.1 — Specification
 
 **Status:** Stable
-**Date:** 2026-04
+**Date:** 2026-11-21 (v1.0: 2026-04)
 **Related:** [OC Attest](https://ochk.io/docs/attest) (identity + stake), [OC Lock v2](https://github.com/orangecheck/oc-lock-protocol) (private envelopes), [OpenTimestamps](https://opentimestamps.org) (block-anchored priority)
 
 ---

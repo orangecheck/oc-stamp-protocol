@@ -80,7 +80,7 @@ For durable public discovery, stamps MAY be published to Nostr as kind-30083 eve
 
 ## Status
 
-v1.0 — spec-stable.
+v1.1.0 (2026-11-21), spec-stable since v1.0. Every version is in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Positioning
 
