@@ -62,7 +62,7 @@ Each hypothesis is a claim the design relies on. We state it, we try to break it
 
 **Claim.** If the envelope declared `sats_bonded: 500000` as a fact and the attestation later became stale, the envelope would be a liar. Instead, `stake.attestation_id` inside the envelope points to an OrangeCheck attestation that the verifier can re-resolve. The declared numeric values are informational. The reference is outside the canonical message, so it is not signed.
 
-**Adversarial test.** Can someone attach the wrong attestation_id? Yes — the signer, or anyone who relays the envelope, since `stake` is unsigned. The verifier re-resolves it and checks that the attestation's address is `signer.address` (SPEC §8.1 step 7); another address's attestation fails, and a stripped one means no stake. Trust the chain, not the envelope's boasts.
+**Adversarial test.** Can someone attach the wrong attestation_id? Yes — the signer, or anyone who relays the envelope, since `stake` is unsigned. The verifier re-resolves it and checks that the attestation's address is `signer.address`, or a wallet linked to it (SPEC §8.1 step 7); any other address's attestation fails, and a stripped one means no stake. Trust the chain, not the envelope's boasts.
 
 **Verdict. KEPT.** Stake is a re-resolvable pointer, not an embedded fact.
 

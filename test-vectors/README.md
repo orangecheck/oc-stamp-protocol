@@ -90,6 +90,8 @@ New implementations should add a similar test.
 | `v12-sig-p2wpkh.json` | The same, P2WPKH, BIP-322 simple form: MUST verify |
 | `v13-sig-p2tr.json` | The same, P2TR key path, BIP-322 simple form: MUST verify |
 | `v14-sig-tampered.json` | v12 with one signature byte flipped: MUST NOT verify (`E_BAD_SIG`) |
+| `v15-stake-linked-wallet.json` | v02 with its stake attested by a wallet linked to the signer: refused without wallet links, accepted with them |
+| `v16-stake-wallet-linked-elsewhere.json` | v02 with its stake attested by a wallet linked to another identity: refused either way (`E_STAKE_UNMET`) |
 
 ### Stake-check vectors (v06–v08)
 
@@ -99,6 +101,19 @@ a policy, and the expected outcome of SPEC §8.1 step 7. Resolution needs the
 chain, so the vector supplies its result. A conformant stake check accepts only
 an attestation whose id is `stake.attestation_id` and whose address is
 `signer.address`, and judges the resolved values, never the declared ones.
+
+### Wallet-link vectors (v15–v16)
+
+These carry a `stake_check` block, as v06–v08 do, for a verifier that does not
+read wallet links: the attestation's address is not `signer.address`, so it
+refuses. Beside it, a `wallet_link_check` block for a verifier that does
+(SPEC §8.1 step 7b): the same attestation and policy, plus the verdict OC
+Attest `KEY-HOLDER.md` §8.1 gives for this wallet and signer, asked about now.
+Judging a link needs the records under both addresses, so the vector supplies
+its verdict, as it supplies the resolved attestation; the vectors that judge
+links from records are `keys/test-vectors/keys-v1.json` in oc-packages
+(`kb01`–`kb16`). A verifier that reads wallet links accepts only on a verdict
+of accept, and then judges the resolved values.
 
 ### Signature vectors (v10–v14)
 

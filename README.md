@@ -8,7 +8,7 @@ A stamp proves three things at once:
 
 1. **Authorship** — a specific Bitcoin address signed this exact byte sequence (BIP-322).
 2. **Priority** — the hash of that byte sequence existed before Bitcoin block N (OpenTimestamps).
-3. **Stake** *(optional)* — a reference to an OrangeCheck attestation (sats bonded × days unspent) of the signing address. It is not signed: a verifier re-resolves it against current chain state and checks that the attestation belongs to the signer.
+3. **Stake** *(optional)* — a reference to an OrangeCheck attestation (sats bonded × days unspent) of the signing address. It is not signed: a verifier re-resolves it against current chain state and checks that the attestation belongs to the signer, or to a wallet linked to it (SPEC §8.1 step 7).
 
 Strip any one of those three and you degrade to a known commoditized primitive — PGP, OpenTimestamps alone, or a bare Bitcoin-address signature. The combination is what makes OC Stamp Bitcoin-load-bearing and not substitutable on Ed25519.
 
