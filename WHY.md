@@ -68,7 +68,7 @@ Each hypothesis is a claim the design relies on. We state it, we try to break it
 
 ### H6. Kind-30083 (not kind-30078) is the correct Nostr event kind for stamps
 
-**Claim.** kind-30078 is already claimed in the OrangeCheck family by OrangeCheck attestations and OC Lock device records. Reusing it would invite `d`-tag prefix collisions over time and would make relay queries ambiguous. kind-30083 was the next unused value in the family's 30078–30099 range when OC Stamp v1 shipped.
+**Claim.** kind-30078 is already claimed in the OrangeCheck family by OC Attest, OC Lock, OC Pledge and OC Chat, each under its own `d`-tag prefix (the [family registry](https://ochk.io/docs/ecosystem/nostr-kind-30078) lists them). Reusing it would invite `d`-tag prefix collisions over time and would make relay queries ambiguous. kind-30083 was the next unused value in the family's 30078–30099 range when OC Stamp v1 shipped.
 
 **Adversarial test.** Does "unused" matter? Yes — Nostr relay clients increasingly index by kind + d-tag as a compound key. Isolating by kind reduces cross-protocol filter interference.
 
