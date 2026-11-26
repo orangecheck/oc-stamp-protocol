@@ -262,7 +262,7 @@ Tag filters match whole values. NIP-01 has no prefix match, so `"#d": ["oc-stamp
 
 > **Errata (2026-10-20).** This paragraph said a verifier "MUST filter Nostr queries by `#d` (e.g., `["oc-stamp:"]` prefix match)". Relays match tag values exactly, so that filter returned nothing on every relay, and a client reading the empty answer as "no stamps" was wrong without any error to show it.
 
-Other family kinds in this range: 30078 = OC Attest, OC Lock, OC Pledge and OC Chat, each under its own `d`-tag prefix; 30080–30082 = OC Vote; 30084 = OC Agent action; 30085 = OC Agent revocation. The [family registry](https://ochk.io/docs/ecosystem/nostr-kind-30078) lists every kind and prefix.
+Other family kinds in this range: 30078 = OC Attest, OC Lock, OC Pledge and OC Chat, told apart by the `d` tag, which for an OC Attest attestation is its bare id; 30080–30082 = OC Vote; 30084 = OC Agent action; 30085 = OC Agent revocation. The [family registry](https://ochk.io/docs/ecosystem/nostr-kind-30078) lists every kind and prefix.
 
 ```
 event.kind       = 30083
