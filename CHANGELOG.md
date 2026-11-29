@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed — 2026-11-29
+
+- **README, PROTOCOL Flows 1, 4 and 5, LIFECYCLE §1.** The prose says what a confirmed anchor proves, as §8.2 and §11.1 do: the envelope id, and so the stamped text, existed by the block. The id leaves out the signature, so the anchor does not date the signing, and `signed_at` stays the signer's claim (§11.2). Non-normative; nothing a client MUST do changes.
+
 ### Added
 
 - **§8.1 step 7b, a linked wallet (optional).** A verifier MAY accept a stake attestation by a wallet address linked to `signer.address` under OC Attest `KEY-HOLDER.md` §8.1, a proposal: the link, asked about now, is to the signer and its verdict is accept. No money is kept at an orangecheck account's identity address, so this is how its stamps carry stake. Additive: a verifier that does not read wallet links refuses such an attestation, as before, and stays conformant. §2, §4.2, §8.2, §11.1, §11.4, §12, README.md, SECURITY.md and WHY.md say the same. Vectors v15 and v16 carry a `wallet_link_check` beside their `stake_check`.

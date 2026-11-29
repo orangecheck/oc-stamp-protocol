@@ -19,7 +19,7 @@ A button or API that calls itself "delete" without doing one of the above is mak
 
 ## 1. OC Stamp lifecycle
 
-OC Stamp's job is **non-repudiable provenance**: "this address signed these bytes at this time, anchored to this Bitcoin block." The whole point of the verb is that this fact survives the signer's later regret about it. So:
+OC Stamp's job is **non-repudiable provenance**: "this address signed these bytes, which existed by this Bitcoin block." The block dates the bytes, not the signature: the anchor covers the id, which leaves the signature out. The whole point of the verb is that this fact survives the signer's later regret about it. So:
 
 ### 1.1 Stamps are immutable
 

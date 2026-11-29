@@ -2,12 +2,12 @@
 
 **Bitcoin-identity-bound content attestation with block-anchored priority.**
 
-OC Stamp is a protocol for signing arbitrary bytes with a Bitcoin address, anchoring the moment of signing to a specific Bitcoin block, and publishing the result as a self-contained envelope that anyone can verify offline — forever.
+OC Stamp is a protocol for signing arbitrary bytes with a Bitcoin address, anchoring the stamped text to a specific Bitcoin block, and publishing the result as a self-contained envelope that anyone can verify offline — forever.
 
 A stamp proves three things at once:
 
 1. **Authorship** — a specific Bitcoin address signed this exact byte sequence (BIP-322).
-2. **Priority** — the hash of that byte sequence existed before Bitcoin block N (OpenTimestamps).
+2. **Priority** — the hash of that byte sequence existed before Bitcoin block N (OpenTimestamps). The anchor covers the envelope id, which leaves out the signature, so it dates the stamped text, not the signing: `signed_at` is the signer's claim (SPEC §11.2).
 3. **Stake** *(optional)* — a reference to an OrangeCheck attestation (sats bonded × days unspent) of the signing address. It is not signed: a verifier re-resolves it against current chain state and checks that the attestation belongs to the signer, or to a wallet linked to it (SPEC §8.1 step 7).
 
 Strip any one of those three and you degrade to a known commoditized primitive — PGP, OpenTimestamps alone, or a bare Bitcoin-address signature. The combination is what makes OC Stamp Bitcoin-load-bearing and not substitutable on Ed25519.

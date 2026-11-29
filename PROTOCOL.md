@@ -4,7 +4,7 @@ This is a narrative companion to [SPEC.md](./SPEC.md). If you want the normative
 
 ## The problem
 
-> "I signed this. I signed it at this moment. Here is the stake behind my address. Anyone, anywhere, anytime can verify all three without asking a vendor anything."
+> "I signed this. It existed by this block. Here is the stake behind my address. Anyone, anywhere, anytime can verify all three without asking a vendor anything."
 
 That is the user story OC Stamp serves. It sounds simple. Every adjacent project has failed at one or more of those three legs:
 
@@ -88,7 +88,7 @@ Every stamp is **one signing ceremony, one calendar submission, one later upgrad
 
 About an hour later, an OTS calendar aggregates Alice's id into a Merkle tree, commits the root to a Bitcoin block, and serves an upgraded proof. Alice's client (or any crawler watching stamp.ochk.io / a Nostr archival relay) re-fetches the proof, replaces `ots.proof`, flips `ots.status` to `"confirmed"`, and populates `block_height` / `block_hash`.
 
-Alice now has an envelope that proves: *"the holder of `bc1qalice…` attested to `sha256:a4…` of type `text/markdown`, length 12,843 bytes, on or before Bitcoin block 890,123."*
+Alice now has an envelope that proves: *"the holder of `bc1qalice…` attested to `sha256:a4…` of type `text/markdown`, length 12,843 bytes, and that statement existed on or before Bitcoin block 890,123."* The block dates the statement, not the signature, which the id leaves out: when Alice signed is her own claim, `signed_at`.
 
 ### Bob verifies a year later, offline
 
@@ -100,7 +100,7 @@ Alice now has an envelope that proves: *"the holder of `bc1qalice…` attested t
 6. Loads the block header for block 890,123 from a local header bundle; compares the Merkle root.
 7. If Bob also has the bytes of `blogpost.md`, he hashes them and compares to `content.hash`.
 
-Every check passes. Bob knows: *Alice (or someone who held Alice's key at the time) attested to these exact bytes before April 2026.* No ochk.io call. No vendor lookup. No trust in anyone except Bitcoin miners and Alice's wallet.
+Every check passes. Bob knows: *Alice (or someone who held Alice's key) attested to these exact bytes, and that statement existed before April 2026.* No ochk.io call. No vendor lookup. No trust in anyone except Bitcoin miners and Alice's wallet.
 
 ## Flow 2 — Commit-signing with `git-stamp`
 
@@ -178,10 +178,10 @@ The check runs against the chain as it is when the platform verifies. Requiring 
 
 ## Flow 4 — Legal self-notarization
 
-Wills, assignment agreements, IP disclosures, NDAs. A notary's job is to certify "this document existed, signed by this person, on this date." OC Stamp produces the same artifact cryptographically:
+Wills, assignment agreements, IP disclosures, NDAs. A notary's job is to certify "this document existed, signed by this person, on this date." OC Stamp proves cryptographically that this address signed the document and that it existed by a Bitcoin block. The date of signing stays the signer's claim:
 
 - **Authorship** is bound to a Bitcoin address the signer can later prove ownership of via BIP-322 challenge.
-- **Priority** is anchored to a Bitcoin block whose timestamp is public, adversarially-verified consensus.
+- **Priority** is anchored to a Bitcoin block whose timestamp is public, adversarially-verified consensus. The anchor covers the envelope id: the document's hash, the signer's address and `signed_at`. It leaves out the signature, so it proves that text existed by the block, not when it was signed (SPEC §11.1, §11.2).
 - **Tamper-evidence** is bound by `content.hash`; any modification produces a different id.
 
 In jurisdictions that recognize digital signatures (Federal Rules of Evidence 901/902 in the US, eIDAS in the EU), a BIP-322-signed PDF with a confirmed OTS anchor is admissible. The stake signal is optional — for notary use cases, authorship + priority is sufficient — but can be attached if the parties want a reputation context.
@@ -190,7 +190,7 @@ In jurisdictions that recognize digital signatures (Federal Rules of Evidence 90
 
 A DAO proposes a treasury change. The proposal is a Markdown document. Today, it lives in a forum thread — authorship is whoever clicked "post" on Discourse, which is whichever wallet signed into SSO. Ephemeral, forum-scoped, not cryptographically durable.
 
-With OC Stamp, the proposal author stamps the document and includes the `.stamp` envelope in the proposal body. The stamp carries: *who proposed and when*, plus an optional stake reference that anyone can re-check. If the DAO later votes on the proposal via `@orangecheck/vote`, the ballot can reference the stamp id; the tally function has access to durable authorship and priority without asking any server.
+With OC Stamp, the proposal author stamps the document and includes the `.stamp` envelope in the proposal body. The stamp carries: *who proposed it, and a block the proposal existed by*, plus an optional stake reference that anyone can re-check. If the DAO later votes on the proposal via `@orangecheck/vote`, the ballot can reference the stamp id; the tally function has access to durable authorship and priority without asking any server.
 
 ## What makes this Bitcoin-load-bearing
 
