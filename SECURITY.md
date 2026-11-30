@@ -86,7 +86,7 @@ Each scenario is labeled **Mitigated**, **Partially mitigated**, **Accepted**, o
 
 11. **Content lookup via `content.ref` returns attacker-controlled bytes.** *Mitigated*: `content.ref` is a pointer, not a commitment. Verifiers who fetch via `ref` MUST re-hash and compare to `content.hash`; mismatch triggers `E_BAD_CONTENT`.
 
-12. **Key compromise of the signer's Bitcoin private key.** An attacker with the key can forge arbitrary stamps indistinguishable from legitimate ones. *Accepted*: this is the same trust model as BIP-322 everywhere. Key rotation to a new address is the mitigation; past stamps remain valid because the anchor commits to historical state.
+12. **Key compromise of the signer's Bitcoin private key.** An attacker with the key can forge arbitrary stamps indistinguishable from legitimate ones. *Accepted*: this is the same trust model as BIP-322 everywhere. Key rotation to a new address is the mitigation; past stamps remain valid because the anchor commits to historical state. The exception is an ochk.io address: a verifier that applies OC Attest KEY-HOLDER.md §8 (SPEC §8.1 step 8) refuses every stamp by an address whose key orangecheck holds, that is retired, or whose records conflict, whenever the stamp was anchored, because a stamp's anchor covers its id and not its signature.
 
 13. **BIP-322 verifier bug on exotic address types.** A verifier fails on P2TR, P2SH-P2WPKH, or legacy P2PKH inputs. *Partially mitigated*: SPEC §11.3 requires implementations pin a verifier known to handle each address type in SPEC §2, and test vectors v10–v14 give one real signature per type and one that must fail. CI conformance testing across verifiers is recommended.
 

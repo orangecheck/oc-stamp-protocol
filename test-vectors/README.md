@@ -35,7 +35,7 @@ Each `.json` file in this directory is an independent vector:
 }
 ```
 
-`signature_check` is present only in v10–v14.
+`signature_check` is present only in v10–v14. `stake_check`, `wallet_link_check` and `key_holder_check` blocks are described below.
 
 ## Conformance
 
@@ -46,6 +46,7 @@ Given the `inputs`, a compliant implementation MUST:
 3. Serialize the envelope with RFC 8785 JSON canonicalization, matching `expected.envelope` when re-parsed.
 4. Return `id` as lowercase hex.
 5. For a vector with `signature_check`, verify `expected.envelope` with SPEC §8.1 step 4 and the real BIP-322 verifier: `ACCEPT` means the signature verifies, `REJECT` means verification fails with `error_code`.
+6. For a vector with `key_holder_check`, when it checks the key holder (SPEC §8.1 step 8), give `expected.envelope`'s signer the block's `verdict` and return its `expected`: `ACCEPT`, `REJECT` with `error_code`, or `UNCHECKED` (signed, key holder not checked).
 
 If any of these diverge, the implementation is non-conformant. Typical bugs:
 
@@ -92,6 +93,12 @@ New implementations should add a similar test.
 | `v14-sig-tampered.json` | v12 with one signature byte flipped: MUST NOT verify (`E_BAD_SIG`) |
 | `v15-stake-linked-wallet.json` | v02 with its stake attested by a wallet linked to the signer: refused without wallet links, accepted with them |
 | `v16-stake-wallet-linked-elsewhere.json` | v02 with its stake attested by a wallet linked to another identity: refused either way (`E_STAKE_UNMET`) |
+| `v17-key-holder-held.json` | v12 by an address whose key orangecheck holds: refused (`E_KEY_HOLDER_REFUSED`) |
+| `v18-key-holder-anchor-not-evidence.json` | v05, anchored, by an address whose key orangecheck holds: the anchor is no evidence, so refused (`E_KEY_HOLDER_REFUSED`) |
+| `v19-key-holder-taken-over.json` | v12 by an address whose takeover exists: accepted with no evidence |
+| `v20-key-holder-no-record.json` | v12 by an address with no record: plain Bitcoin, accepted |
+| `v21-key-holder-unread.json` | v12 whose signer's records were read short of the floor: signed, key holder unchecked |
+| `v22-key-holder-unresolved.json` | v12 by an address whose records conflict: refused (`E_KEY_HOLDER_REFUSED`) |
 
 ### Stake-check vectors (v06–v08)
 
@@ -114,6 +121,21 @@ its verdict, as it supplies the resolved attestation; the vectors that judge
 links from records are `keys/test-vectors/keys-v1.json` in oc-packages
 (`kb01`–`kb16`). A verifier that reads wallet links accepts only on a verdict
 of accept, and then judges the resolved values.
+
+### Key-holder vectors (v17–v22)
+
+These carry a `key_holder_check` block for a verifier that checks the key
+holder (SPEC §8.1 step 8): the signer, the verdict OC Attest `KEY-HOLDER.md`
+§8 gives for it with the step's evidence, and the expected outcome. A stamp is
+judged with no evidence, so every block's `evidence` is `{}`. Judging needs
+the signer's key-holder records, so the vector supplies the verdict, as a
+wallet-link vector does. `keys_vector` (with `keys_case` where that vector
+holds several inputs) names the vector in oc-packages
+`keys/test-vectors/keys-v1.json` whose records give this verdict, so a checker
+can recompute it from records. A refusal is `E_KEY_HOLDER_REFUSED`, and an
+unread key holder is `UNCHECKED`, never a refusal. v18 is the one to read:
+its anchor sits below the custodial binding's own anchor, and a verifier that
+passed it as evidence would accept a stamp the rule refuses.
 
 ### Signature vectors (v10–v14)
 

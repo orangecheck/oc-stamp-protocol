@@ -377,8 +377,14 @@ Given an envelope `E` and optionally a block headers source:
    The declared `sats_bonded` / `days_unspent` are ignored. If any check fails → `E_STAKE_UNMET`. `stake` is unsigned (§2), so (b) is what stops another address's attestation from being attached to a stamp.
 
    **A linked wallet (optional).** No money is kept at an orangecheck account's identity address, so its own attestation weighs nothing. A verifier MAY accept in (b) an attestation by a wallet address linked to `E.signer.address` under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) §8.1 (a proposal): the wallet's link, asked about now, is to `E.signer.address`, and its verdict is accept. The verifier reads the records under both addresses itself and refuses on anything short of accept, a read that did not reach the floor included. Only the holders of both keys can make a link, so (b) still stops a stranger's attestation. A verifier that does not read wallet links refuses such an attestation, as before.
+8. **Key holder (optional).** A verifier MAY judge step 4's signature for `E.signer.address` under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) 1.0-draft-14 §8 (a proposal), the rule for an address whose identity key orangecheck may hold. It reads the address's key-holder records (KEY-HOLDER §9) from the relays it asks for stamps (§7), as §7.3 reads them, to the read floor of KEY-HOLDER §7, and judges the signature with no evidence. Step 5's anchor is not evidence: it covers the id, which leaves the signature out, so it shows only that the stamped text existed by its block (§8.2).
+   a. A refusal → `E_KEY_HOLDER_REFUSED`.
+   b. An unread key holder (a read short of the floor, or any other case KEY-HOLDER §8 reads as unread) leaves the envelope signed and its key holder unchecked. Report it so, and check again later, as step 5d does for a header that could not be read. It is never `E_KEY_HOLDER_REFUSED`.
+   c. An address with no record is plain Bitcoin, and the step accepts it.
 
-A **minimal verification** skips steps 5 (anchor), 6 (content bytes), and 7 (stake) and reports the envelope as "authentic but not anchored / content not checked." This is the right mode for offline readers that only care about authorship.
+   A verifier that skips this step MUST NOT report the key holder as checked. From the next major version of this spec, the step is a MUST.
+
+A **minimal verification** skips steps 5 (anchor), 6 (content bytes), 7 (stake) and 8 (key holder) and reports the envelope as "authentic but not anchored / content not checked / key holder not checked." This is the right mode for offline readers that only care about authorship.
 
 ### 8.2 What verification guarantees
 
@@ -391,8 +397,9 @@ A stamp that passes full verification proves:
 | `E_BAD_ANCHOR` clean | The envelope id existed before the block at `E.ots.block_height`. |
 | `E_BAD_CONTENT` clean | The bytes the caller examined are the bytes the signer attested to. |
 | `E_STAKE_UNMET` clean | An attestation signed by the signer's address, or by a wallet linked to it now, meets the caller's stake policy at verification time. It says nothing about the stake when the stamp was signed. |
+| `E_KEY_HOLDER_REFUSED` clean | The signer's key-holder records, read to their floor, do not refuse the signature (§8.1 step 8). A stamp carries no evidence of when it was signed, so this is the address's verdict as its records stand at verification time. |
 
-Anyone, anywhere, anytime can run this algorithm offline given the envelope and a block headers snapshot. **No ochk.io endpoint is required or consulted at verify time.**
+Anyone, anywhere, anytime can run this algorithm offline given the envelope, a block headers snapshot and, for step 8, the signer's key-holder records from relays. **No ochk.io endpoint is required or consulted at verify time.**
 
 ## 9. Versioning
 
@@ -412,6 +419,7 @@ Client errors MUST use these codes. Users see short human-readable messages; log
 | `E_NO_ANCHOR` | Policy requires a confirmed OTS anchor; envelope has `pending` or missing `ots`. |
 | `E_BAD_CONTENT` | Provided content bytes hash does not match `content.hash`. |
 | `E_STAKE_UNMET` | Signer's OrangeCheck attestation does not meet the caller's threshold. |
+| `E_KEY_HOLDER_REFUSED` | OC Attest KEY-HOLDER.md §8 refuses the signature for `signer.address` (§8.1 step 8). A key holder that could not be read is never this code. |
 | `E_CALENDAR_UNREACHABLE` | Upgrade path required a calendar fetch that failed. |
 
 ## 11. Security model
@@ -422,6 +430,7 @@ Client errors MUST use these codes. Users see short human-readable messages; log
 - **Priority.** Under the Bitcoin consensus assumption, the envelope id existed on or before the block at `ots.block_height` (confirmed anchors only).
 - **Integrity.** Any tampering with `content.hash`, `content.length`, `content.mime`, `signed_at`, or `signer.address` invalidates `id` and therefore `sig.value`.
 - **Stake (when declared and re-verified per §8.1 step 7).** At the moment a verifier resolves `stake.attestation_id`, the attestation was signed by `signer.address`, or by a wallet linked to it then (§8.1 step 7), and its bond holds against current chain state.
+- **Key holder (when checked per §8.1 step 8).** As the signer's key-holder records stand at verification time, its key is the user's, or no record names it.
 
 ### 11.2 What OC Stamp does NOT prove
 
@@ -430,6 +439,7 @@ Client errors MUST use these codes. Users see short human-readable messages; log
 - **Content liveness.** `content.ref` may 404. The hash is authoritative; the pointer is a convenience.
 - **Sender anonymity.** `signer.address` is plaintext. If anonymity is required, sign from a fresh address — but you lose any stake signal and any identity continuity.
 - **Post-quantum confidentiality / authenticity.** secp256k1 breaks under a sufficiently large quantum computer. There is no PQ layer in v1.
+- **Who held the key when a stamp was signed.** A stamp carries no anchor of its own signature (§8.2), so §8.1 step 8 judges it as the address stands at verification time. A stamp made while orangecheck held an address's key is accepted once that address's takeover exists. That key signs nothing but its own binding, so such a stamp is misconduct, the residual OC Attest KEY-HOLDER.md §10 names.
 
 ### 11.3 Trust assumptions
 
@@ -468,6 +478,7 @@ A client is OC Stamp v1 compliant if and only if:
 - [ ] Verifies sender BIP-322 signatures before trusting envelope contents
 - [ ] Queries relays with the §7.1 filters only, whole values in `#d` and `#t`, and treats a relay that did not answer as not heard back, per §7.3
 - [ ] When it enforces a stake policy, re-resolves `stake` and requires the attestation's address to equal `signer.address`, or to be a wallet linked to it under OC Attest KEY-HOLDER.md §8.1, per §8.1 step 7
+- [ ] When it checks the key holder, judges step 4's signature under OC Attest KEY-HOLDER.md §8 with no evidence, and reports an unread key holder as unchecked, never refused or checked, per §8.1 step 8
 - [ ] Produces error codes per §10
 - [ ] Rejects unknown `v` values; preserves unknown fields on relay
 - [ ] Passes every committed test vector in [`test-vectors/`](./test-vectors/)

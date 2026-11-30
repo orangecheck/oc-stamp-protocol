@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added — 2026-11-30
+
+- **§8.1 step 8, the key holder (optional).** A verifier MAY judge step 4's signature for `signer.address` under OC Attest `KEY-HOLDER.md` 1.0-draft-14 §8, a proposal, with no evidence, reading the address's key-holder records from the relays it asks for stamps to that document's read floor. A refusal is the new code `E_KEY_HOLDER_REFUSED` (§10). An unread key holder leaves the envelope signed and its key holder unchecked, never refused, and is checked again later. An address with no record is plain Bitcoin. Step 5's anchor is not evidence, since it covers the id and the id leaves the signature out, so a stamp gets the address's verdict as its records stand at verification time. A verifier that skips the step MUST NOT report the key holder as checked, and the step becomes a MUST at this spec's next major. Additive: no result a verifier gave before changes. A minimal verification skips it too. §8.2, §11.1, §11.2, §12 and SECURITY.md attack 12 say the same. Vectors v17–v22 carry a `key_holder_check` block.
+
 ### Changed — 2026-11-29
 
 - **README, PROTOCOL Flows 1, 4 and 5, LIFECYCLE §1.** The prose says what a confirmed anchor proves, as §8.2 and §11.1 do: the envelope id, and so the stamped text, existed by the block. The id leaves out the signature, so the anchor does not date the signing, and `signed_at` stays the signer's claim (§11.2). Non-normative; nothing a client MUST do changes.
