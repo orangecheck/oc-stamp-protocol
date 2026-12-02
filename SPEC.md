@@ -1,7 +1,7 @@
-# OC Stamp Protocol v1.1 — Specification
+# OC Stamp Protocol v1.2 — Specification
 
 **Status:** Stable
-**Date:** 2026-11-21 (v1.0: 2026-04)
+**Date:** 2026-12-02 (v1.0: 2026-04)
 **Related:** [OC Attest](https://ochk.io/docs/attest) (identity + stake), [OC Lock v2](https://github.com/orangecheck/oc-lock-protocol) (private envelopes), [OpenTimestamps](https://opentimestamps.org) (block-anchored priority)
 
 ---
@@ -376,8 +376,8 @@ Given an envelope `E` and optionally a block headers source:
    c. its resolved sats bonded and days unspent meet the caller's threshold.
    The declared `sats_bonded` / `days_unspent` are ignored. If any check fails → `E_STAKE_UNMET`. `stake` is unsigned (§2), so (b) is what stops another address's attestation from being attached to a stamp.
 
-   **A linked wallet (optional).** No money is kept at an orangecheck account's identity address, so its own attestation weighs nothing. A verifier MAY accept in (b) an attestation by a wallet address linked to `E.signer.address` under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) §8.1 (a proposal): the wallet's link, asked about now, is to `E.signer.address`, and its verdict is accept. The verifier reads the records under both addresses itself and refuses on anything short of accept, a read that did not reach the floor included. Only the holders of both keys can make a link, so (b) still stops a stranger's attestation. A verifier that does not read wallet links refuses such an attestation, as before.
-8. **Key holder (optional).** A verifier MAY judge step 4's signature for `E.signer.address` under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) 1.0-draft-14 §8 (a proposal), the rule for an address whose identity key orangecheck may hold. It reads the address's key-holder records (KEY-HOLDER §9) from the relays it asks for stamps (§7), as §7.3 reads them, to the read floor of KEY-HOLDER §7, and judges the signature with no evidence. Step 5's anchor is not evidence: it covers the id, which leaves the signature out, so it shows only that the stamped text existed by its block (§8.2).
+   **A linked wallet (optional).** No money is kept at an orangecheck account's identity address, so its own attestation weighs nothing. A verifier MAY accept in (b) an attestation by a wallet address linked to `E.signer.address` under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) §8.1: the wallet's link, asked about now, is to `E.signer.address`, and its verdict is accept. The verifier reads the records under both addresses itself and refuses on anything short of accept, a read that did not reach the floor included. Only the holders of both keys can make a link, so (b) still stops a stranger's attestation. A verifier that does not read wallet links refuses such an attestation, as before.
+8. **Key holder (optional).** A verifier MAY judge step 4's signature for `E.signer.address` under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) 1.0 §8, the rule for an address whose identity key orangecheck may hold. It reads the address's key-holder records (KEY-HOLDER §9) from the relays it asks for stamps (§7), as §7.3 reads them, to the read floor of KEY-HOLDER §7, and judges the signature with no evidence. Step 5's anchor is not evidence: it covers the id, which leaves the signature out, so it shows only that the stamped text existed by its block (§8.2).
    a. A refusal → `E_KEY_HOLDER_REFUSED`.
    b. An unread key holder (a read short of the floor, or any other case KEY-HOLDER §8 reads as unread) leaves the envelope signed and its key holder unchecked. Report it so, and check again later, as step 5d does for a header that could not be read. It is never `E_KEY_HOLDER_REFUSED`.
    c. An address with no record is plain Bitcoin, and the step accepts it.

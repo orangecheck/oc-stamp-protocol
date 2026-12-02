@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-02 — the key holder; a linked wallet
+
+**Minor release. No canonical-message, id or signature change.** A verifier that checks neither key holders nor wallet links gives the same result as 1.1.0.
+
 ### Added — 2026-11-30
 
-- **§8.1 step 8, the key holder (optional).** A verifier MAY judge step 4's signature for `signer.address` under OC Attest `KEY-HOLDER.md` 1.0-draft-14 §8, a proposal, with no evidence, reading the address's key-holder records from the relays it asks for stamps to that document's read floor. A refusal is the new code `E_KEY_HOLDER_REFUSED` (§10). An unread key holder leaves the envelope signed and its key holder unchecked, never refused, and is checked again later. An address with no record is plain Bitcoin. Step 5's anchor is not evidence, since it covers the id and the id leaves the signature out, so a stamp gets the address's verdict as its records stand at verification time. A verifier that skips the step MUST NOT report the key holder as checked, and the step becomes a MUST at this spec's next major. Additive: no result a verifier gave before changes. A minimal verification skips it too. §8.2, §11.1, §11.2, §12 and SECURITY.md attack 12 say the same. Vectors v17–v22 carry a `key_holder_check` block.
+- **§8.1 step 8, the key holder (optional).** A verifier MAY judge step 4's signature for `signer.address` under OC Attest `KEY-HOLDER.md` 1.0 §8, with no evidence, reading the address's key-holder records from the relays it asks for stamps to that document's read floor. A refusal is the new code `E_KEY_HOLDER_REFUSED` (§10). An unread key holder leaves the envelope signed and its key holder unchecked, never refused, and is checked again later. An address with no record is plain Bitcoin. Step 5's anchor is not evidence, since it covers the id and the id leaves the signature out, so a stamp gets the address's verdict as its records stand at verification time. A verifier that skips the step MUST NOT report the key holder as checked, and the step becomes a MUST at this spec's next major. Additive: no result a verifier gave before changes. A minimal verification skips it too. §8.2, §11.1, §11.2, §12 and SECURITY.md attack 12 say the same. Vectors v17–v22 carry a `key_holder_check` block.
 
 ### Changed — 2026-11-29
 
@@ -12,7 +16,7 @@
 
 ### Added
 
-- **§8.1 step 7b, a linked wallet (optional).** A verifier MAY accept a stake attestation by a wallet address linked to `signer.address` under OC Attest `KEY-HOLDER.md` §8.1, a proposal: the link, asked about now, is to the signer and its verdict is accept. No money is kept at an orangecheck account's identity address, so this is how its stamps carry stake. Additive: a verifier that does not read wallet links refuses such an attestation, as before, and stays conformant. §2, §4.2, §8.2, §11.1, §11.4, §12, README.md, SECURITY.md and WHY.md say the same. Vectors v15 and v16 carry a `wallet_link_check` beside their `stake_check`.
+- **§8.1 step 7b, a linked wallet (optional).** A verifier MAY accept a stake attestation by a wallet address linked to `signer.address` under OC Attest `KEY-HOLDER.md` §8.1: the link, asked about now, is to the signer and its verdict is accept. No money is kept at an orangecheck account's identity address, so this is how its stamps carry stake. Additive: a verifier that does not read wallet links refuses such an attestation, as before, and stays conformant. §2, §4.2, §8.2, §11.1, §11.4, §12, README.md, SECURITY.md and WHY.md say the same. Vectors v15 and v16 carry a `wallet_link_check` beside their `stake_check`.
 
 ### Changed — 2026-11-26
 
