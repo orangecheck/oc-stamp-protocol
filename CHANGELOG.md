@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-09
+
+- **Reference relay set** (§7): names `nostr-01.yakihonne.com` in place of `nostr.oxtr.dev`, as `@orangecheck/nostr-core` 0.8.4 and 0.9.1's default set does and the reference app now uses. Non-normative; nothing a client MUST do changes.
+
 ## [1.2.0] — 2026-12-02 — the key holder; a linked wallet
 
 **Minor release. No canonical-message, id or signature change.** A verifier that checks neither key holders nor wallet links gives the same result as 1.1.0.
