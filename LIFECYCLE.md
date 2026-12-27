@@ -25,7 +25,7 @@ OC Stamp's job is **non-repudiable provenance**: "this address signed these byte
 
 - A stamp envelope's canonical message is content-addressed. Rewriting any byte produces a different `id`. There is no way to mutate a stamp in place.
 - A stamp's OTS proof, once upgraded to a Bitcoin block header, is independently verifiable from Bitcoin alone. The publisher cannot retract a Bitcoin block.
-- If the stamp embeds a `stake_at_signing` reference, the embedded snapshot is also content-addressed; updating the underlying OrangeCheck attestation does not change what the stamp recorded.
+- Outside this are the fields the canonical message leaves out and no check binds ([`SPEC.md`](./SPEC.md) §2, §3.1, §4.2): `content.ref`, only a pointer to the content (`SPEC.md` §4.4); unknown top-level fields (`SPEC.md` §4.3); and the optional `stake` reference. They are outside the id and the signature, and anyone who handles the envelope can add, remove or change them without breaking verification. A stamp's signature covers nothing about stake (§1.3).
 
 ### 1.2 Stamps are NOT revocable
 
@@ -35,7 +35,7 @@ If a publisher wishes to associate corrective context with a stamp (e.g., "the d
 
 ### 1.3 Withdrawal of stake
 
-If an embedded `stake_at_signing` references an OrangeCheck attestation whose UTXOs were later spent, the stamp's `stake_at_signing.sats / days / score` snapshot remains as recorded — the snapshot is what the signer claimed at sign time, by spec. A verifier that wants live stake state at verify time SHOULD re-resolve the referenced attestation against current chain state and surface the difference. Spending the UTXOs does not invalidate the stamp; it changes what the stake claim is *worth today*.
+A stamp's `stake` names an OrangeCheck attestation by `stake.attestation_id`. Its declared `sats_bonded` and `days_unspent` are unsigned and ignored: a verifier with a stake policy re-resolves the attestation against current chain state, and requires it to be signed by `signer.address` or by a wallet linked to it ([`SPEC.md`](./SPEC.md) §8.1 step 7). The result speaks for verification time only, and says nothing about the stake when the stamp was signed (§8.2). If the attestation's UTXOs are later spent, the next stake check finds less behind it, and a verifier whose policy it no longer meets reports `E_STAKE_UNMET`. Spending the UTXOs does not invalidate the stamp: its id, signature and anchor still verify. It changes what the stake reference is *worth today*.
 
 ### 1.4 Out-of-protocol controls
 
@@ -51,7 +51,7 @@ Neither is a stamp lifecycle event in the sense of this spec. A conforming verif
 | Implementation MUST | Implementation MUST NOT |
 |---|---|
 | Treat every well-formed, signature-valid stamp as authoritative regardless of any later retraction signal. | Define or honor a "stamp revocation" envelope, kind, tag, or canonical-message field beyond what is specified here. |
-| Surface a live re-resolved stake state if it disagrees with `stake_at_signing`, without changing the stamp's verification outcome. | Filter or hide a stamp at the protocol layer based on dashboard-local hide flags or NIP-09 deletion-request events. |
+| Judge stake only by re-resolving `stake.attestation_id` ([`SPEC.md`](./SPEC.md) §8.1 step 7), never by its declared figures, and report a stake failure as `E_STAKE_UNMET` without failing the stamp's id, signature or anchor. | Filter or hide a stamp at the protocol layer based on dashboard-local hide flags or NIP-09 deletion-request events. |
 
 ## 2. Why the asymmetry across the family
 

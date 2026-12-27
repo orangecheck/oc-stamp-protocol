@@ -64,7 +64,7 @@ For durable public discovery, stamps MAY be published to Nostr as kind-30083 eve
 │  @orangecheck/stamp-core    canonical msg, envelope, verify     │
 │  @orangecheck/stamp-ots     OTS submit / parse / upgrade        │
 ├─────────────────────────────────────────────────────────────────┤
-│  OrangeCheck          stake signal (optional, stamp-embedded)   │
+│  OrangeCheck          stake reference (optional, unsigned)      │
 │  OpenTimestamps       Bitcoin-block priority anchor             │
 │  Nostr                stamp directory (kind 30083, optional)    │
 │  Bitcoin              address ownership (BIP-322)               │
