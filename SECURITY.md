@@ -49,7 +49,7 @@ These are cryptographic correctness conditions that conforming implementations M
 2. **Verify `sig.value` before trusting envelope contents.** No exceptions in v1.
 3. **Verify the OTS anchor against a real Bitcoin block header** when `ots.status === "confirmed"`. Parsing the proof without verifying the header's Merkle root is a valid performance choice for a preview UI, but a verifier that accepts the stamp MUST do the full check before attaching legal / economic weight to the anchor.
 4. **Re-resolve any stake claim.** Implementations that care about stake thresholds MUST NOT trust the declared `sats_bonded` / `days_unspent`; they MUST fetch the attestation via OrangeCheck, confirm the values against current chain state, and confirm that the attestation's address is `signer.address`, or a wallet linked to it (SPEC §8.1 step 7).
-5. **Reject unknown `envelope.v`** values. Preserve unknown optional fields when relaying; ignore them when verifying.
+5. **Reject unknown `envelope.v`** values. Preserve unknown top-level fields when relaying; you MAY ignore them when verifying (SPEC §4.3).
 6. **Produce byte-identical canonical messages** for identical inputs across implementations. Test-vector conformance (§12 of SPEC) is not optional.
 7. **Sign the hex form of `id`** (64 ASCII bytes) with BIP-322, not the raw 32 bytes. This is for wallet legibility and spec-level determinism (§4.5 of SPEC).
 
@@ -86,7 +86,7 @@ Each scenario is labeled **Mitigated**, **Partially mitigated**, **Accepted**, o
 
 11. **Content lookup via `content.ref` returns attacker-controlled bytes.** *Mitigated*: `content.ref` is a pointer, not a commitment. Verifiers who fetch via `ref` MUST re-hash and compare to `content.hash`; mismatch triggers `E_BAD_CONTENT`.
 
-12. **Key compromise of the signer's Bitcoin private key.** An attacker with the key can forge arbitrary stamps indistinguishable from legitimate ones. *Accepted*: this is the same trust model as BIP-322 everywhere. Key rotation to a new address is the mitigation; past stamps remain valid because the anchor commits to historical state. The exception is an ochk.io address: a verifier that applies OC Attest KEY-HOLDER.md §8 (SPEC §8.1 step 8) refuses every stamp by an address whose key orangecheck holds, that is retired, or whose records conflict, whenever the stamp was anchored, because a stamp's anchor covers its id and not its signature.
+12. **Key compromise of the signer's Bitcoin private key.** An attacker with the key can forge arbitrary stamps indistinguishable from legitimate ones. *Accepted*: this is the same trust model as BIP-322 everywhere. Key rotation to a new address is the mitigation. Past stamps still verify. Each anchor shows the stamped text existed by its block, not that its signature was made before the compromise (SPEC §8.2). The exception is an ochk.io address: a verifier that applies OC Attest KEY-HOLDER.md §8 (SPEC §8.1 step 8) refuses every stamp by an address whose key orangecheck holds, that is retired, or whose records conflict, whenever the stamp was anchored, because a stamp's anchor covers its id and not its signature.
 
 13. **BIP-322 verifier bug on exotic address types.** A verifier fails on P2TR, P2SH-P2WPKH, or legacy P2PKH inputs. *Partially mitigated*: SPEC §11.3 requires implementations pin a verifier known to handle each address type in SPEC §2, and test vectors v10–v14 give one real signature per type and one that must fail. CI conformance testing across verifiers is recommended.
 
@@ -103,7 +103,7 @@ An aggregator that accepts draft envelopes and batches OTS submissions is truste
 - **Aggregator refuses service** → the client submits directly to OTS calendars. No envelope forging is possible because the aggregator doesn't hold signing keys.
 - **Aggregator batches slowly** → the stamp's priority anchor lands in a later block. Not a safety problem; the signer's `signed_at` is still their own claim.
 - **Aggregator returns a fraudulent pending proof** → caught at upgrade time when the "pending" proof fails to chain to any Bitcoin block. Clients SHOULD independently query calendars for upgrade rather than trusting the aggregator's cached pending proof beyond a short retry window.
-- **Aggregator strips or modifies envelope fields** → invalidates `id` and fails signature verification. Undetectable-on-the-wire corruption by the aggregator is prevented by the signer's BIP-322 signature.
+- **Aggregator modifies a field the id covers** → the id no longer reconstructs and the signature fails. The signer's BIP-322 signature over the id is what makes such corruption detectable. It can strip, add or swap the `stake` reference, which is outside the id; a verifier with a stake policy refuses any attestation but the signer's or a wallet linked to it (SPEC §8.1 step 7, §11).
 
 ## Dependency posture
 

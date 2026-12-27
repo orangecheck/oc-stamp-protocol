@@ -122,7 +122,7 @@ $ git-stamp init
 $ git tag v2.1.0
 $ git-stamp tag v2.1.0
 > Reading tree… SHA256:e7…
-> Canonical message (sign with your wallet):
+> Canonical message:
 >
 >   oc-stamp:v1
 >   address: bc1qalice…
@@ -130,6 +130,10 @@ $ git-stamp tag v2.1.0
 >   content_length: <tree size>
 >   content_mime: application/x-git-tree
 >   signed_at: 2026-04-24T18:30:00Z
+>
+> Sign this id with your wallet (the hex SHA-256 of the message above):
+>
+>   3b9f…
 >
 > [Sparrow] Signed. Submitting to OTS calendars…
 > Stamp written: .git/stamps/v2.1.0.stamp
@@ -163,7 +167,7 @@ async function acceptSubmission(envelope: StampEnvelope, bytes: Uint8Array) {
     verifyBip322: async (msg, sig, addr) => verifySignature(addr, msg, sig),
   });
   if (!r.ok) return { accepted: false, error: r.code };
-  if (!r.envelope.stake) return { accepted: false, error: 'no_stake' };
+  if (!r.envelope.stake) return { accepted: false, error: 'E_STAKE_UNMET' };
 
   // `stake` is unsigned: re-resolve it, and accept only the signer's own attestation.
   const id = r.envelope.stake.attestation_id;
@@ -205,7 +209,7 @@ Remove any one and the result is a commoditized primitive. Keep all three — an
 ## Anti-patterns we rejected
 
 - **Our own timestamping layer.** OTS works. Peter Todd built it correctly. Rebuilding it would be NIH.
-- **A proprietary Nostr kind.** The ecosystem already has one kind (30078) that's working fine for addressable-replaceable data; the d-tag namespace gives us all the isolation we need.
+- **A Nostr kind outside the family's registry.** Stamps publish as kind 30083 (SPEC §7), which OC Agent co-claims inside the family's 30078–30115 range; the `d` tag prefix keeps the two apart.
 - **Keyservers / directories we operate.** OrangeCheck attestations live on Nostr. OC Lock device records live on Nostr. OC Stamp envelopes live in the URL, in the content's footer, in IPFS, in a Nostr relay, on paper, in a git repo — wherever the user chooses. The envelope is self-contained; no directory is load-bearing.
 - **Custody of signer keys.** Never. The whole point is that the wallet the user already holds is the identity. If we ever offered "cloud key storage for convenience," we'd be running a key server, and the system would have the same security story as every one of the adjacent primitives we're trying to supersede.
 - **Making OTS non-optional for signing.** Calendar downtime is not a reason to block a signature. A "signed but not yet anchored" envelope is a legitimate artifact; clients that receive one can upgrade it themselves later.

@@ -4,6 +4,7 @@
 
 ### Changed — 2026-12-27
 
+- **PROTOCOL Flows 2 and 3 and the rejected anti-patterns; SECURITY's compliance list, attack 12 and aggregator risks.** The companion files say what the spec says: the wallet signs the hex id, not the canonical message (§4.5); a missing stake is `E_STAKE_UNMET` (§8.1 step 7, §10); stamps publish as kind 30083 (§7); an anchor shows the stamped text existed by its block, not when it was signed (§8.2); a relay can change `stake`, which is outside the id (§11); and a verifier MAY ignore unknown fields (§4.3). Non-normative.
 - **LIFECYCLE §1.1, §1.3 and §1.5; README.** The lifecycle notes describe `stake` as §2 and §8.1 step 7 do: an unsigned reference outside the canonical message, id and signature, whose declared figures are ignored; a stake check re-resolves `stake.attestation_id` and speaks for verification time only (§8.2). §1.1 names the fields that the canonical message leaves out and no check ties to the stamp (`content.ref`, unknown top-level fields, `stake`). The §1.5 compliance row now asks a verifier with a stake policy to report `E_STAKE_UNMET` when the re-resolved attestation falls short, as step 7 does, while the stamp's id, signature and anchor still verify. The notes had named a `stake_at_signing` snapshot the spec does not define. No canonical-message, id, signature or vector change.
 
 ### Changed — 2026-12-09
