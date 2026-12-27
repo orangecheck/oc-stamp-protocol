@@ -173,7 +173,7 @@ async function acceptSubmission(envelope: StampEnvelope, bytes: Uint8Array) {
   const id = r.envelope.stake.attestation_id;
   const att = await fetch(`https://attest.ochk.io/api/check?id=${id}`).then((res) => res.json());
   const stake = checkStake(r.envelope, att.ok ? att : null, { minSats: 100_000, minDays: 30 });
-  if (!stake.ok) return { accepted: false, error: stake.message };
+  if (!stake.ok) return { accepted: false, error: stake.code };
   return { accepted: true };
 }
 ```

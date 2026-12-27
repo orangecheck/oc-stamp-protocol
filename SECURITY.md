@@ -103,7 +103,7 @@ An aggregator that accepts draft envelopes and batches OTS submissions is truste
 - **Aggregator refuses service** → the client submits directly to OTS calendars. No envelope forging is possible because the aggregator doesn't hold signing keys.
 - **Aggregator batches slowly** → the stamp's priority anchor lands in a later block. Not a safety problem; the signer's `signed_at` is still their own claim.
 - **Aggregator returns a fraudulent pending proof** → caught at upgrade time when the "pending" proof fails to chain to any Bitcoin block. Clients SHOULD independently query calendars for upgrade rather than trusting the aggregator's cached pending proof beyond a short retry window.
-- **Aggregator modifies a field the id covers** → the id no longer reconstructs and the signature fails. The signer's BIP-322 signature over the id is what makes such corruption detectable. It can strip, add or swap the `stake` reference, which is outside the id; a verifier with a stake policy refuses any attestation but the signer's or a wallet linked to it (SPEC §8.1 step 7, §11).
+- **Aggregator modifies a field the id covers** → the id no longer reconstructs, or, recomputed, the signature fails. The signer's BIP-322 signature over the id is what makes such corruption detectable. It can strip, add or swap the `stake` reference, which is outside the id; a verifier with a stake policy refuses any attestation but the signer's or a wallet linked to it (SPEC §8.1 step 7, §11).
 
 ## Dependency posture
 
