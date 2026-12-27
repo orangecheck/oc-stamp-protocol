@@ -25,7 +25,7 @@ OC Stamp's job is **non-repudiable provenance**: "this address signed these byte
 
 - A stamp envelope's canonical message is content-addressed. Rewriting any byte produces a different `id`. There is no way to mutate a stamp in place.
 - A stamp's OTS proof, once upgraded to a Bitcoin block header, is independently verifiable from Bitcoin alone. The publisher cannot retract a Bitcoin block.
-- Outside this are the fields the canonical message leaves out and no check binds ([`SPEC.md`](./SPEC.md) §2, §3.1, §4.2): `content.ref`, only a pointer to the content (`SPEC.md` §4.4); unknown top-level fields (`SPEC.md` §4.3); and the optional `stake` reference. They are outside the id and the signature, and anyone who handles the envelope can add, remove or change them without breaking verification. A stamp's signature covers nothing about stake (§1.3).
+- Outside this are the fields the canonical message leaves out and no check ties to this stamp ([`SPEC.md`](./SPEC.md) §2, §3.1, §4.2): `content.ref`, only a pointer to the content (`SPEC.md` §4.4); unknown top-level fields (`SPEC.md` §4.3); and the optional `stake` reference. They are outside the id and the signature, and anyone who handles the envelope can add, remove or change them without breaking its id, signature or anchor (a stake check still applies, §1.3). A stamp's signature covers nothing about stake (§1.3).
 
 ### 1.2 Stamps are NOT revocable
 

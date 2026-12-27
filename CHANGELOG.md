@@ -4,7 +4,7 @@
 
 ### Changed — 2026-12-27
 
-- **LIFECYCLE §1.1, §1.3 and §1.5; README.** The lifecycle notes describe `stake` as §2 and §8.1 step 7 do: an unsigned reference outside the canonical message, id and signature, whose declared figures are ignored; a stake check re-resolves `stake.attestation_id` and speaks for verification time only (§8.2). §1.1 names the fields that the canonical message leaves out and no check binds (`content.ref`, unknown top-level fields, `stake`). The §1.5 compliance row now asks a verifier with a stake policy to report `E_STAKE_UNMET` when the re-resolved attestation falls short, as step 7 does, while the stamp's id, signature and anchor still verify. The notes had named a `stake_at_signing` snapshot the spec does not define. No canonical-message, id, signature or vector change.
+- **LIFECYCLE §1.1, §1.3 and §1.5; README.** The lifecycle notes describe `stake` as §2 and §8.1 step 7 do: an unsigned reference outside the canonical message, id and signature, whose declared figures are ignored; a stake check re-resolves `stake.attestation_id` and speaks for verification time only (§8.2). §1.1 names the fields that the canonical message leaves out and no check ties to the stamp (`content.ref`, unknown top-level fields, `stake`). The §1.5 compliance row now asks a verifier with a stake policy to report `E_STAKE_UNMET` when the re-resolved attestation falls short, as step 7 does, while the stamp's id, signature and anchor still verify. The notes had named a `stake_at_signing` snapshot the spec does not define. No canonical-message, id, signature or vector change.
 
 ### Changed — 2026-12-09
 
